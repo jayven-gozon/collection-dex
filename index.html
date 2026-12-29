@@ -55,19 +55,20 @@ E.push({n:full,c:k=="Mega"||k=="Gigantamax"||k=="Other"?(k=="Other"?"Other form"
 const DB=["Pokémon Center","Bandai (Pokémon Kids / Model Kit)","Kotobukiya","Funko","Jazwares / Wicked Cool Toys","Tomy / Takara Tomy (Moncolle)","Banpresto","Good Smile Company","Megahouse","Tamashii Nations","Prime 1 Studio","Pokémon Select","Funism","Blokees","Keeppley","T-Arts","Yoshinoya","Zukan","Nintendo"];
 const SETS={en:"Base Set|Jungle|Fossil|Team Rocket|Neo Genesis|Evolutions|Celebrations|Sword & Shield|Brilliant Stars|Lost Origin|Crown Zenith|Scarlet & Violet|Paldea Evolved|Obsidian Flames|Scarlet & Violet—151|Paradox Rift|Paldean Fates|Temporal Forces|Twilight Masquerade|Shrouded Fable|Stellar Crown|Surging Sparks|Prismatic Evolutions".split("|"),jp:"Pokémon Card 151|Shiny Treasure ex|Clay Burst|Snow Hazard|Triplet Beat|Ruler of the Black Flame|Raging Surf|Ancient Roar|Future Flash|Wild Force|Cyber Judge|Crimson Haze|Mask of Change|Night Wanderer|Stellar Miracle|Super Electric Breaker|Terastal Festival ex".split("|")};
 let S;try{S=JSON.parse(localStorage.getItem("pdx1"))}catch(e){}
-if(!S||!S.own)S={own:{},brands:DB.slice()};
+if(!S||!S.own)S={own:{},brands:DB.slice()};S.rs=S.rs||[];
 S.notes=S.notes||{};S.cards=S.cards||{};S.cs=S.cs||{en:[],jp:[]};S.brands=S.brands||DB.slice();
 const GLR=["I","II","III","IV","V","VI","VII","VIII","IX"],$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ini=n=>n.replace(/^(Mega|Primal|Alolan|Galarian|Hisuian|Paldean|Gigantamax|Therian|Origin|Sky|Black|White|Crowned|Terastal|Stellar) /,"")[0];
 let RD=null,pt;const push=()=>{if(!RD)return;clearTimeout(pt);pt=setTimeout(()=>RD.set(JSON.parse(JSON.stringify(S))).catch(()=>{}),600)};
 const sv=()=>{try{localStorage.setItem("pdx1",JSON.stringify(S))}catch(e){}push()};
-const V={q:"",g:"",c:"Base",s:"",lim:60,open:-1,dt:"fig",rb:""},own=e=>S.own[e.n]||[];
+const V={q:"",g:"",c:"Base",s:"",lim:60,open:-1,dt:"fig",rb:"",af:false},own=e=>S.own[e.n]||[];
 function head(){const o=E.filter(e=>own(e).length).length;$("hc").textContent=`Registered ${o} / ${E.length}`;$("pb").style.width=o/E.length*100+"%";$("hs").textContent=`${Object.values(S.own).reduce((a,b)=>a+b.length,0)} figures · ${Object.values(S.cards).reduce((a,b)=>a+b.length,0)} cards`}
 function dex(){const q=V.q.toLowerCase(),f=E.map((e,i)=>[e,i]).filter(([e])=>(!q||e.n.toLowerCase().includes(q)||String(e.d)===q)&&(!V.c||e.c==V.c)&&(!V.g||e.g==V.g)&&(!V.s||(own(e).length>0)==(V.s=="o")));
 $("ls").innerHTML=f.slice(0,V.lim).map(([e,i])=>{const n=own(e).length,c=(S.cards[e.n]||[]).length;return `<button class="t${n?"":" m"}" data-o="${i}" style="--h:${e.g*40}"><i>${esc(ini(e.n))}</i><b>${esc(e.n)}</b><span class="n">${e.d?"#"+e.d:e.c}</span>${n?`<span class="c">×${n}</span>`:""}${c?`<span class="c k">${c} card${c>1?"s":""}</span>`:""}</button>`}).join("")||'<p class="mu">No matches.</p>';
 $("mo").hidden=f.length<=V.lim;$("mo").textContent=`Show more (${f.length-V.lim} left)`;head()}
 function brands(){const n={Unidentified:0};S.brands.forEach(b=>n[b]=0);Object.values(S.own).forEach(a=>a.forEach(b=>{if(b in n)n[b]++}));const t=Math.max(1,...Object.values(n));
 $("bs").innerHTML=Object.entries(n).map(([b,c])=>`<div class="card"><div class="row"><b>${esc(b)}</b><span class="mu">${c} figure${c==1?"":"s"}</span></div><div class="bar2"><u style="width:${c/t*100}%"></u></div>${b=="Unidentified"?"":`<button class="lk" data-rb="${esc(b)}">${V.rb==b?"Tap again to remove":"Remove"}</button>`}</div>`).join("")}
+const RAR="Common|Uncommon|Rare|Double Rare|Ace Spec Rare|Illustration Rare|Ultra Rare|Special Illustration Rare|Hyper Rare|Shiny Rare|Shiny Ultra Rare|Black Star Promo".split("|"),rarOpts=()=>'<option value="">Rarity (optional)</option>'+[...RAR,...S.rs].map(r=>`<option>${esc(r)}</option>`).join("")+'<option value="__new">Add Rarity</option>';
 const setOpts=l=>[...SETS[l],...(S.cs[l]||[])].map(s=>`<option>${esc(s)}</option>`).join("")+'<option value="__new">+ Add a set not in the list</option>';
 function dt(){const e=E[V.open];if(!e)return;const k=e.n,b=own(e),cs=S.cards[k]||[],fm=E.map((x,i)=>[x,i]).filter(([x])=>x.p==k&&x.n!=k),bo=["Unidentified",...S.brands];
 let h=`<div><div class="hd"><div class="row"><button class="bk" data-bk>‹ Back</button><span>${e.d?"#"+e.d:e.c}</span></div></div><div class="pd"><div class="hero" style="--h:${e.g*40}"><i>${esc(ini(k))}</i><h2>${esc(k)}</h2><span class="mu">Gen ${GLR[e.g-1]} · ${e.c} · ${b.length} figure${b.length==1?"":"s"} · ${cs.length} card${cs.length==1?"":"s"}</span></div>
@@ -75,17 +76,20 @@ let h=`<div><div class="hd"><div class="row"><button class="bk" data-bk>‹ Back
 if(fm.length)h+=`<b>Forms</b><div class="g4">${fm.map(([x,i])=>`<button class="t${own(x).length?"":" m"}" data-o="${i}" style="--h:${x.g*40}"><b>${esc(x.n)}</b>${own(x).length?`<span class="c">×${own(x).length}</span>`:""}</button>`).join("")}</div>`;
 if(V.dt=="fig")h+=b.map((x,j)=>`<div class="card"><div class="row"><select data-fb="${j}" aria-label="Brand">${bo.map(y=>`<option${y==x?" selected":""}>${esc(y)}</option>`).join("")}</select><button class="lk" data-rf="${j}">Remove</button></div><input class="nt" data-fn="${j}" aria-label="Note" placeholder="Note (price, condition, where bought…)" value="${esc(S.notes[k]?.[j]||"")}"></div>`).join("")+'<button class="ch dash" data-af>＋ Add figure</button>';
 else h+=cs.map((c,j)=>`<div class="card"><div class="row"><b>${esc(c.set)} <span class="mu">${c.lang}</span></b><span class="c st">×${c.qty}</span></div><span class="mu">${[c.no&&"No. "+c.no,c.name,c.rar].filter(Boolean).map(esc).join(" · ")}</span>${c.note?`<span class="mu">Note: ${esc(c.note)}</span>`:""}<button class="lk" data-rc="${j}">Remove</button></div>`).join("")+
-`<div class="card"><b>Add card</b><label>Language<select id="cl"><option value="en">English</option><option value="jp">Japanese</option></select></label><label>Set<select id="cs">${setOpts("en")}</select></label><input id="cx" placeholder="New set name" aria-label="New set name" hidden><label>Card number<input id="cn" placeholder="e.g. 125/197"></label><label>Card name / variant<input id="cm" placeholder="e.g. Charizard ex"></label><label>Rarity<input id="cr" placeholder="e.g. Double Rare"></label><label>Quantity<input id="cq" type="number" min="1" value="1"></label><label>Note<input id="ct" placeholder="Anything to remember"></label><button class="ch on" data-sc>Save card</button></div>`;
+(V.af?`<div class="card"><b>Add card</b><label>Language<select id="cl"><option value="en">English</option><option value="jp">Japanese</option></select></label><label>Set<select id="cs">${setOpts("en")}</select></label><input id="cx" placeholder="New set name" aria-label="New set name" hidden><label>Card number<input id="cn" placeholder="e.g. 125/197"></label><label>Card name / variant<input id="cm" placeholder="e.g. Charizard ex"></label><label>Rarity<select id="cr">${rarOpts()}</select></label><input id="cy" placeholder="New rarity" aria-label="New rarity" hidden><label>Quantity<input id="cq" type="number" min="1" value="1"></label><label>Note<input id="ct" placeholder="Anything to remember"></label><button class="ch on" data-sc>Save card</button><button class="lk" data-cc>Cancel</button></div>`:'<button class="ch dash" data-ac>＋ Add card</button>');
 $("dt").innerHTML=h+"</div></div>"}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-o],[data-bk],[data-dt],[data-af],[data-rf],[data-rc],[data-sc],[data-rb],[data-g],[data-tab],#mo,#ab,#ex");if(!t)return;const d=t.dataset,en=E[V.open],k=en&&en.n;
-if(d.o!=null){V.open=+d.o;V.dt="fig";$("dt").hidden=false;dt();$("dt").scrollTop=0}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-o],[data-bk],[data-dt],[data-af],[data-rf],[data-rc],[data-sc],[data-ac],[data-cc],[data-rb],[data-g],[data-tab],#mo,#ab,#ex");if(!t)return;const d=t.dataset,en=E[V.open],k=en&&en.n;
+if(d.o!=null){V.open=+d.o;V.dt="fig";V.af=false;$("dt").hidden=false;dt();$("dt").scrollTop=0}
 else if(d.bk!=null){V.open=-1;$("dt").hidden=true;dex();brands()}
-else if(d.dt){V.dt=d.dt;dt()}
+else if(d.dt){V.dt=d.dt;V.af=false;dt()}
+else if(d.ac!=null){V.af=true;dt();$("cl").scrollIntoView({block:"center"})}
+else if(d.cc!=null){V.af=false;dt()}
 else if(d.af!=null){(S.own[k]=S.own[k]||[]).push("Unidentified");sv();dt()}
 else if(d.rf!=null){S.own[k].splice(d.rf,1);if(S.notes[k])S.notes[k].splice(d.rf,1);if(!S.own[k].length){delete S.own[k];delete S.notes[k]}sv();dt()}
 else if(d.rc!=null){S.cards[k].splice(d.rc,1);if(!S.cards[k].length)delete S.cards[k];sv();dt()}
 else if(d.sc!=null){const l=$("cl").value;let s=$("cs").value;if(s=="__new"){s=$("cx").value.trim();if(!s)return;if(!SETS[l].includes(s)&&!S.cs[l].includes(s))S.cs[l].push(s)}
-(S.cards[k]=S.cards[k]||[]).push({lang:l=="en"?"EN":"JP",set:s,no:$("cn").value.trim(),name:$("cm").value.trim(),rar:$("cr").value.trim(),qty:Math.max(1,+$("cq").value||1),note:$("ct").value.trim()});sv();dt()}
+let r=$("cr").value;if(r=="__new"){r=$("cy").value.trim();if(!r)return;if(!RAR.includes(r)&&!S.rs.includes(r))S.rs.push(r)}
+(S.cards[k]=S.cards[k]||[]).push({lang:l=="en"?"EN":"JP",set:s,no:$("cn").value.trim(),name:$("cm").value.trim(),rar:r,qty:Math.max(1,+$("cq").value||1),note:$("ct").value.trim()});V.af=false;sv();dt()}
 else if(d.rb!=null){if(V.rb==d.rb){S.brands=S.brands.filter(b=>b!=d.rb);for(const x in S.own)S.own[x]=S.own[x].map(b=>b==d.rb?"Unidentified":b);V.rb="";sv()}else V.rb=d.rb;brands()}
 else if(d.g!=null){V.g=d.g;V.lim=60;gc();dex()}
 else if(d.tab){$("v1").hidden=d.tab!="1";$("v2").hidden=d.tab!="2";document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b==t));V.rb="";d.tab=="2"?brands():dex()}
@@ -94,8 +98,8 @@ else if(t.id=="ex"){const b=new Blob([JSON.stringify(S,null,1)],{type:"applicati
 else if(t.id=="ab"){const v=$("nb").value.trim();if(v&&!S.brands.includes(v)&&v!="Unidentified"){S.brands.push(v);$("nb").value="";sv();brands()}}});
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset,k=E[V.open]?.n;
 if(d.fb!=null){S.own[k][d.fb]=t.value;sv()}else if(d.fn!=null){const a=S.notes[k]=S.notes[k]||[];a[d.fn]=t.value.trim();sv()}
-else if(t.id=="cl"){$("cs").innerHTML=setOpts(t.value);$("cx").hidden=true}else if(t.id=="cs")$("cx").hidden=t.value!="__new";
-else if(t.id=="im"){const f=t.files[0];if(!f)return;f.text().then(x=>{try{const r=JSON.parse(x);if(!r.own)throw 0;S=r;S.notes=S.notes||{};S.cards=S.cards||{};S.cs=S.cs||{en:[],jp:[]};S.brands=S.brands||DB.slice();sv();dex();brands();$("ms").textContent="Imported "+Object.keys(S.own).length+" Pokémon."}catch(err){$("ms").textContent="That file is not a Figure Dex backup."}t.value=""})}
+else if(t.id=="cl"){$("cs").innerHTML=setOpts(t.value);$("cx").hidden=true}else if(t.id=="cs")$("cx").hidden=t.value!="__new";else if(t.id=="cr")$("cy").hidden=t.value!="__new";
+else if(t.id=="im"){const f=t.files[0];if(!f)return;f.text().then(x=>{try{const r=JSON.parse(x);if(!r.own)throw 0;S=r;S.notes=S.notes||{};S.cards=S.cards||{};S.cs=S.cs||{en:[],jp:[]};S.brands=S.brands||DB.slice();S.rs=S.rs||[];sv();dex();brands();$("ms").textContent="Imported "+Object.keys(S.own).length+" Pokémon."}catch(err){$("ms").textContent="That file is not a Figure Dex backup."}t.value=""})}
 else if(t.id=="fs"){V.s=t.value;V.lim=60;dex()}else if(t.id=="fc"){V.c=t.value;V.lim=60;dex()}});
 $("q").addEventListener("input",e=>{V.q=e.target.value.trim();V.lim=60;dex()});
 function gc(){$("gc").innerHTML=['<button class="ch'+(V.g?"":" on")+'" data-g="">All</button>',...GLR.map((r,i)=>`<button class="ch${V.g==i+1?" on":""}" data-g="${i+1}">Gen ${r}</button>`)].join("")}
